@@ -8,6 +8,8 @@ import { SITE_URL as BASE } from "@/lib/site";
 // case studies, open roles) reaches Google without a redeploy.
 export const revalidate = 3600;
 
+const PSEO_UPDATED = new Date("2026-12-02");
+
 const date = (v?: string) => {
   if (!v) return undefined;
   const d = new Date(v);
@@ -51,6 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // City and industry service pages carry the highest-intent searches.
   const pseo = allPseoSlugs().map((slug) => ({
     url: `${BASE}/${slug}`,
+    // Bump when the landing-page content in lib/pseo*.ts changes, so Google recrawls.
+    lastModified: PSEO_UPDATED,
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));

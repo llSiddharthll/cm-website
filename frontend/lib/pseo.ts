@@ -17,6 +17,10 @@ export type PseoService = {
   titleProvider?: string;
   /** Second keyword appended to the city-page title, e.g. " | SEO Services". */
   titleSuffix?: string;
+  /** City pages only: no "<service> for <industry>" pages (they'd be thin). */
+  locationsOnly?: boolean;
+  /** National service page this local page belongs to. */
+  nationalHref?: string;
   blurb: string; // one line
   deliverables: string[];
   outcomes: string[]; // what the client walks away with
@@ -213,6 +217,54 @@ export const PSEO_SERVICES: PseoService[] = [
       "One voice across every channel",
     ],
   },
+  {
+    slug: "graphic-design",
+    name: "Graphic Design",
+    short: "graphic design",
+    provider: "Graphic Designing Company",
+    providerShort: "graphic designing company",
+    article: "a",
+    titleSuffix: " | Graphic Design Agency",
+    locationsOnly: true,
+    nationalHref: "/services/get-chosen/graphic-design",
+    blurb: "Design that sells, from the social feed to the shop counter.",
+    deliverables: [
+      "Social media creatives, carousels and ad designs",
+      "Brochures, catalogues, flyers and print collateral",
+      "Packaging, labels and menu design",
+      "Signage, hoardings and event branding",
+      "Print-ready files and a reusable template kit",
+    ],
+    outcomes: [
+      "A brand that looks consistent everywhere it shows up",
+      "Creatives that stop the scroll and get the enquiry",
+      "Templates your team can reuse without a designer",
+    ],
+  },
+  {
+    slug: "video-production",
+    name: "Video Production",
+    short: "video production",
+    provider: "Video Production Company",
+    providerShort: "video production company",
+    article: "a",
+    titleSuffix: " | Reels & Brand Films",
+    locationsOnly: true,
+    nationalHref: "/services/get-remembered/video-motion",
+    blurb: "Reels, brand films and shoots, planned and produced in-house.",
+    deliverables: [
+      "Concept, script and shot list before the shoot",
+      "On-location shoots with an in-house videographer",
+      "Reels and short-form edits for Instagram and YouTube",
+      "Brand films, walkthroughs and product videos",
+      "Motion graphics, captions and platform-ready exports",
+    ],
+    outcomes: [
+      "Video that people watch to the end",
+      "A library of content for ads, social and your website",
+      "One team from idea to final cut",
+    ],
+  },
 ];
 
 export const PSEO_PLACES: PseoPlace[] = [
@@ -306,7 +358,7 @@ export function allPseoSlugs(): string[] {
   const out: string[] = [];
   for (const s of PSEO_SERVICES) {
     for (const p of PSEO_PLACES) out.push(`${s.slug}-in-${p.slug}`);
-    for (const i of PSEO_INDUSTRIES) out.push(`${s.slug}-for-${i.slug}`);
+    if (!s.locationsOnly) for (const i of PSEO_INDUSTRIES) out.push(`${s.slug}-for-${i.slug}`);
   }
   return out;
 }
@@ -324,13 +376,29 @@ export function getPseoPage(slug: string): PseoPage | null {
     const suffix = `-for-${i.slug}`;
     if (slug.endsWith(suffix)) {
       const service = bySlug(PSEO_SERVICES, slug.slice(0, -suffix.length));
-      if (service) return { kind: "industry", slug, service, industry: i };
+      if (service && !service.locationsOnly) return { kind: "industry", slug, service, industry: i };
     }
   }
   return null;
 }
 
 export const heroFor = (service: PseoService) => `/pseo/${service.slug}.webp`;
+
+/** The national service page each local page belongs to. */
+const NATIONAL: Record<string, string> = {
+  "digital-marketing": "/services/get-it-all/growth-system-360",
+  seo: "/services/get-found/seo",
+  "google-ads": "/services/get-found/google-ads",
+  "meta-ads": "/services/get-found/meta-ads",
+  "social-media-marketing": "/services/get-found/social-media-marketing",
+  "web-development": "/services/get-leads/web-development",
+  branding: "/services/get-chosen/branding",
+  "content-marketing": "/services/get-remembered/content",
+};
+export const nationalFor = (service: PseoService) => service.nationalHref ?? NATIONAL[service.slug] ?? "/services";
+
+/** Fill the {city} token used in shared copy. */
+export const fillCity = (text: string, city: string) => text.replace(/\{city\}/g, city);
 
 /* ── Composed, human copy (no em-dashes) ── */
 
@@ -374,6 +442,7 @@ export function pseoMetaDescription(page: PseoPage): string {
   const variants =
     page.kind === "location"
       ? [
+          `${s.provider} in ${page.place.name}: ${what}. Rated 4.4★ on Google, studio in Zirakpur. Free strategy call.`,
           `${s.provider} in ${page.place.name}: ${what}. Studio in Zirakpur, serving all of the Tricity. Free strategy call.`,
           `${s.provider} in ${page.place.name}: ${what}. Free strategy call with our Zirakpur team.`,
           `${s.provider} in ${page.place.name}: ${what}. Free strategy call.`,
