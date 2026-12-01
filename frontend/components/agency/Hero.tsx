@@ -86,16 +86,17 @@ export function Hero({
           })}
         </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE.outQuart, delay: 0.7 }}
-          className="mt-9 max-w-2xl"
-        >
+        <div className="mt-9 max-w-2xl">
+          {/* Static, not faded in: this paragraph is the homepage's largest paint (LCP). */}
           <p className="text-[length:var(--text-lead)] leading-snug text-on-ink-2">
             {hero.sub}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE.outQuart, delay: 0.7 }}
+            className="mt-7 flex flex-wrap gap-3"
+          >
             <Magnetic>
               <Button href={hero.ctaPrimary.href} variant="primary" size="lg">
                 {hero.ctaPrimary.label}
@@ -111,8 +112,8 @@ export function Hero({
                 {hero.ctaSecondary.label}
               </Button>
             </Magnetic>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
       {/* Stats bar */}
