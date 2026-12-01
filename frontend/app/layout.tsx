@@ -3,7 +3,6 @@ import { Archivo, Inter, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
-import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Cursor } from "@/components/fx/Cursor";
 import { Analytics } from "@/components/analytics/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -103,7 +102,6 @@ export default function RootLayout({
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <SmoothScroll>{children}</SmoothScroll>
         <ScrollToTop />
-        <WhatsAppButton />
         <Cursor />
       </body>
     </html>
