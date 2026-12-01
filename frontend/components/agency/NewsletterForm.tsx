@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
+import { track } from "@/lib/analytics";
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "https://cms.thecreativemonk.in").replace(/\/$/, "");
 
@@ -28,6 +29,7 @@ export function NewsletterForm() {
         body: JSON.stringify({ email, source: "footer" }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      track("sign_up", { method: "newsletter", page_path: window.location.pathname });
       setDone(true);
     } catch {
       setError("Couldn't subscribe just now, please try again.");

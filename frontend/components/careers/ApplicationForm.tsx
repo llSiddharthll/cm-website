@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { Check, Loader2 } from "lucide-react";
 import { Magnetic } from "@/components/fx/Magnetic";
 import { Turnstile, turnstileEnabled } from "@/components/ui/Turnstile";
@@ -108,6 +109,7 @@ export function ApplicationForm({
       }
       if (!res.ok)
         throw new Error((await res.json().catch(() => ({}))).error || "Failed to send");
+      track("job_application", { role, page_path: window.location.pathname });
       setStatus("done");
     } catch (err) {
       setStatus("error");

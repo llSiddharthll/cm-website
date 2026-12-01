@@ -49,6 +49,7 @@ export function BookingButton({
     <>
       <button
         type="button"
+        data-booking=""
         onClick={(e) => {
           onClick?.(e);
           setOpen(true);

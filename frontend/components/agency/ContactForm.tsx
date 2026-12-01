@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Magnetic } from "@/components/fx/Magnetic";
 import { Turnstile, turnstileEnabled } from "@/components/ui/Turnstile";
+import { attributionNote, attributionParams, track } from "@/lib/analytics";
 
 const inputCls =
   "w-full bg-dark-2 border border-line-invert px-4 py-3 text-on-ink placeholder:text-on-ink-3 focus:border-orange focus:outline-none transition-colors";
@@ -44,15 +45,26 @@ export function ContactForm({
     setStatus("loading");
     setError("");
     const fd = new FormData(e.currentTarget);
+    const service = String(fd.get("service") || "");
+    const message = String(fd.get("message") || "");
+    // The note tells the team which page and channel produced this lead; it
+    // shows in the CMS and in Sanctum without any backend change.
+    const note = attributionNote();
     const payload = {
       name: String(fd.get("name") || ""),
       email: String(fd.get("email") || ""),
       phone: String(fd.get("phone") || ""),
       company: String(fd.get("company") || ""),
-      service: String(fd.get("service") || ""),
-      message: String(fd.get("message") || ""),
+      service,
+      message: note ? `${message}\n\n---\n${note}`.slice(0, 5000) : message,
       source: "website-contact",
       turnstileToken: token,
+    };
+    const leadParams = {
+      form_name: "contact",
+      service,
+      page_path: window.location.pathname,
+      ...attributionParams(),
     };
 
     // No backend configured → succeed gracefully (demo mode).
@@ -67,11 +79,21 @@ export function ContactForm({
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Failed to send");
+      track("generate_lead", leadParams);
       setStatus("done");
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong");
+      track("form_error", { form_name: "contact", page_path: window.location.pathname });
     }
+  }
+
+  // One form_start per page view, the first time someone types in the form.
+  const [started, setStarted] = useState(false);
+  function onFocusForm() {
+    if (started) return;
+    setStarted(true);
+    track("form_start", { form_name: "contact", page_path: window.location.pathname });
   }
 
   return (
@@ -164,6 +186,7 @@ export function ContactForm({
             ) : (
               <form
                 onSubmit={onSubmit}
+                onFocus={onFocusForm}
                 className="grid grid-cols-1 gap-6 sm:grid-cols-2"
               >
                 <div>

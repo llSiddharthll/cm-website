@@ -12,6 +12,10 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-1XX3SG68HR";
     which is the method Search Console currently has on file. */
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "";
 
+/** Optional Microsoft Clarity project ID (free heatmaps and session
+    recordings). Create a project at clarity.microsoft.com and set it here. */
+export const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID || "";
+
 /** Optional `google-site-verification` token, the value from Search Console's
     "HTML tag" method, as a belt-and-braces backup to the Analytics method. */
 export const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION || "";
