@@ -56,6 +56,7 @@ import {
   type LocationPage,
 } from "./agency";
 import POSTS_DATA from "./blog-posts.json";
+import { GUIDES } from "./guides";
 
 // All 102 real articles migrated from the old WordPress site, server-only fallback
 // when the CMS API is unreachable (kept out of agency.ts to avoid client-bundle bloat).
@@ -215,7 +216,14 @@ export async function getCaseSectionsFor(caseId: string): Promise<(CaseSection &
   return all.filter((s) => s.case === caseId);
 }
 export const getVideoProjects = () => collection<VideoProject>("video_projects", VIDEO_PROJECTS);
-export const getPosts = () => collection<Post>("posts", POSTS);
+/** CMS posts plus the guides kept in code (lib/guides.ts), newest guides first.
+    A CMS post with the same slug replaces the code version, so a guide can be
+    moved into the admin for editing without changing its URL. */
+export async function getPosts(): Promise<(Post & Meta)[]> {
+  const posts = await collection<Post>("posts", POSTS);
+  const have = new Set(posts.map((p) => p.slug));
+  return [...(GUIDES as (Post & Meta)[]).filter((g) => !have.has(g.slug)), ...posts];
+}
 export const getTeam = () => collection<Member>("team", TEAM);
 export const getReviews = () => collection<Review>("reviews", REVIEWS);
 
