@@ -12,6 +12,7 @@ import { Footer } from "@/components/agency/Footer";
 import { ContactForm } from "@/components/agency/ContactForm";
 import { Reveal, RevealLines } from "@/components/ui/Reveal";
 import { ShareRow } from "@/components/blog/ShareRow";
+import { blogTargets } from "@/lib/blog-links";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -48,6 +49,7 @@ export default async function PostPage({
   const index = POSTS.findIndex((p) => p.slug === slug);
   if (index === -1) notFound();
   const post = POSTS[index];
+  const targets = blogTargets(post);
   const related = [
     ...POSTS.filter((p) => p.slug !== slug && p.category === post.category),
     ...POSTS.filter((p) => p.slug !== slug && p.category !== post.category),
@@ -163,6 +165,15 @@ export default async function PostPage({
                       className="mt-3"
                     />
                   </div>
+                  <div className="border-t border-line-invert pt-6">
+                    <span className="label block text-on-ink-3">Work with us</span>
+                    <Link
+                      href={targets.primary.href}
+                      className="mt-3 block text-on-ink transition-colors hover:text-orange"
+                    >
+                      {targets.primary.label}
+                    </Link>
+                  </div>
                 </div>
               </aside>
 
@@ -189,6 +200,29 @@ export default async function PostPage({
                       )}
                     </div>
                   )}
+
+                  {/* Next step: the landing page this article supports. */}
+                  <div className="mt-14 border border-line-invert bg-dark-2 p-7 md:p-9">
+                    <span className="label text-orange">Need a hand with this?</span>
+                    <p className="display mt-3 text-[length:var(--text-h3)] leading-snug text-on-ink">
+                      Creative Monk is {targets.primary.article}{" "}
+                      <Link href={targets.primary.href} className="underline decoration-orange underline-offset-4 hover:text-orange">
+                        {targets.primary.phrase}
+                      </Link>
+                      , with one in-house team for strategy, creative and performance.
+                    </p>
+                    <div className="mt-6 flex flex-wrap gap-2">
+                      {targets.more.map((l) => (
+                        <Link
+                          key={l.href}
+                          href={l.href}
+                          className="mono rounded-full border border-line-invert px-3.5 py-1.5 text-xs text-on-ink-2 transition-colors hover:border-orange hover:text-on-ink"
+                        >
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

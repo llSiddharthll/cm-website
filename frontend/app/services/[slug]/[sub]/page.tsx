@@ -39,6 +39,8 @@ const LOCAL_SERVICE: Record<string, string> = {
   "get-leads/web-development": "web-development",
   "get-remembered/content": "content-marketing",
   "get-it-all/growth-system-360": "digital-marketing",
+  "get-chosen/graphic-design": "graphic-design",
+  "get-remembered/video-motion": "video-production",
 };
 
 export const revalidate = 60;
@@ -165,6 +167,26 @@ export default async function ServicePageView({
                   </Link>
                 </Magnetic>
               </Reveal>
+
+              {/* Tricity visitors belong on the city page; linking it here, high on
+                  the page, tells Google which URL answers "<service> in <city>". */}
+              {local && (
+                <Reveal delay={0.26} className="mt-8 max-w-xl text-sm leading-relaxed text-on-ink-3">
+                  In the Tricity? See our{" "}
+                  {PSEO_PLACES.map((place, i) => (
+                    <span key={place.slug}>
+                      {i > 0 && (i === PSEO_PLACES.length - 1 ? " and " : ", ")}
+                      <Link
+                        href={`/${local.slug}-in-${place.slug}`}
+                        className="text-on-ink-2 underline decoration-orange/50 underline-offset-4 transition-colors hover:text-orange"
+                      >
+                        {pseoLabel(local, { kind: "location", place }).replace(local.provider, local.providerShort)}
+                      </Link>
+                    </span>
+                  ))}{" "}
+                  pages.
+                </Reveal>
+              )}
 
               {page.metric?.value && (
                 <Reveal delay={0.28} className="mt-10 flex max-w-md items-baseline gap-4 border-t border-line-invert pt-5">
@@ -549,7 +571,7 @@ export default async function ServicePageView({
               <div className="col-span-12 grid gap-8 sm:grid-cols-2 md:col-span-7 md:col-start-6">
                 {[
                   { title: "By city", links: PSEO_PLACES.map((place) => ({ href: `/${local.slug}-in-${place.slug}`, label: pseoLabel(local, { kind: "location", place }) })) },
-                  { title: "By industry", links: PSEO_INDUSTRIES.map((industry) => ({ href: `/${local.slug}-for-${industry.slug}`, label: pseoLabel(local, { kind: "industry", industry }) })) },
+                  ...(local.locationsOnly ? [] : [{ title: "By industry", links: PSEO_INDUSTRIES.map((industry) => ({ href: `/${local.slug}-for-${industry.slug}`, label: pseoLabel(local, { kind: "industry", industry }) })) }]),
                 ].map((col) => (
                   <Reveal key={col.title}>
                     <span className="label text-on-ink-3">{col.title}</span>

@@ -756,22 +756,22 @@
   },
   {
     "source": "/services/marketing/seo",
-    "destination": "/services/get-found/seo",
+    "destination": "/seo-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/marketing/google-ads",
-    "destination": "/services/get-found/google-ads",
+    "destination": "/google-ads-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/marketing/meta-ads",
-    "destination": "/services/get-found/meta-ads",
+    "destination": "/meta-ads-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/marketing/social-marketing",
-    "destination": "/services/get-found/social-media-marketing",
+    "destination": "/social-media-marketing-in-chandigarh",
     "permanent": true
   },
   {
@@ -931,22 +931,22 @@
   },
   {
     "source": "/services/market/seo",
-    "destination": "/services/get-found/seo",
+    "destination": "/seo-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/market/google-ads",
-    "destination": "/services/get-found/google-ads",
+    "destination": "/google-ads-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/market/meta-ads",
-    "destination": "/services/get-found/meta-ads",
+    "destination": "/meta-ads-in-chandigarh",
     "permanent": true
   },
   {
     "source": "/services/market/social-media-management",
-    "destination": "/services/get-found/social-media-marketing",
+    "destination": "/social-media-marketing-in-chandigarh",
     "permanent": true
   },
   {

@@ -214,14 +214,20 @@ export function serviceSchema(opts: {
     name: stripHtml(opts.name),
     ...(opts.description ? { description: metaDescription(opts.description, 300) } : {}),
     url: absoluteUrl(opts.path),
-    provider: { "@id": ORG_ID },
-    areaServed: opts.areaServed || "IN",
+    provider: { "@id": opts.areaServed && opts.areaServed !== "IN" ? `${SITE_URL}/#studio` : ORG_ID },
+    areaServed:
+      opts.areaServed && opts.areaServed !== "IN"
+        ? { "@type": "City", name: opts.areaServed }
+        : { "@type": "Country", name: "India" },
     serviceType: stripHtml(opts.serviceType || opts.name),
   };
 }
 
-/** Location landing page → a local business entity for that city. */
-/** The studio itself as a local business, for the homepage and contact page. */
+/** Google Maps link for the studio. */
+export const STUDIO_MAP_URL =
+  "https://www.google.com/maps/search/?api=1&query=Creative+Monk+Sushma+Infinium+Zirakpur";
+
+/** The studio itself as a local business, for the homepage, contact and city pages. */
 export function studioSchema() {
   return {
     "@context": "https://schema.org",
@@ -240,12 +246,15 @@ export function studioSchema() {
     parentOrganization: { "@id": ORG_ID },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Office 11–12, 9th Floor, Sushma Infinium",
+      streetAddress: "Office 11–12, 9th Floor, Sushma Infinium, Chandigarh-Ambala Highway",
       addressLocality: "Zirakpur",
       addressRegion: "Punjab",
       postalCode: "140603",
       addressCountry: "IN",
     },
+    // Sushma Infinium (OpenStreetMap way 704386280).
+    geo: { "@type": "GeoCoordinates", latitude: 30.6384, longitude: 76.82459 },
+    hasMap: STUDIO_MAP_URL,
     areaServed: [
       ...["Chandigarh", "Mohali", "Panchkula", "Zirakpur"].map((name) => ({ "@type": "City", name })),
       { "@type": "Country", name: "India" },
@@ -263,33 +272,20 @@ export function studioSchema() {
   };
 }
 
-export function localBusinessSchema(opts: {
-  city: string;
-  region?: string;
-  path: string;
-}) {
+/**
+ * City landing pages. There is one studio (Zirakpur), so city pages describe
+ * that same business, by the same @id, serving the city, rather than inventing
+ * a "Creative Monk, Mohali" branch at the Zirakpur address, which reads as a
+ * fake location to Google.
+ */
+export function localBusinessSchema(opts: { city: string; region?: string; path: string }) {
+  const studio = studioSchema();
   return {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "@id": `${absoluteUrl(opts.path)}#localbusiness`,
-    name: `${SITE.name}, ${opts.city}`,
-    url: absoluteUrl(opts.path),
-    image: `${SITE_URL}/opengraph-image`,
-    logo: `${SITE_URL}/icon.png`,
-    telephone: SITE.phoneHref,
-    email: SITE.email,
-    priceRange: "₹₹",
-    parentOrganization: { "@id": ORG_ID },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Office 11–12, 9th Floor, Sushma Infinium",
-      addressLocality: "Zirakpur",
-      addressRegion: "Punjab",
-      postalCode: "140603",
-      addressCountry: "IN",
-    },
-    areaServed: { "@type": "City", name: opts.city },
-    sameAs: SITE.socials.map((s) => s.href),
+    ...studio,
+    areaServed: [
+      { "@type": "City", name: opts.city },
+      ...studio.areaServed.filter((a) => a.name !== opts.city),
+    ],
   };
 }
 
