@@ -1,14 +1,30 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { EASE } from "@/lib/motion";
+
+/** True until the first page has mounted in this browser tab. */
+let firstLoad = true;
 
 /**
  * Re-mounts per route → a page transition: content rises + fades while an
  * orange-edged dark panel wipes away upward. Reduced-motion → quiet fade only.
+ *
+ * Not on the first page load: the server-rendered page shows immediately.
+ * Hiding it until JavaScript ran the wipe put mobile LCP at 6 to 9 seconds
+ * for every visitor arriving from Google. Transitions apply to in-site
+ * navigation only.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion() ?? false;
+  // Read once per mount: false during SSR and hydration of the first page.
+  const [animate] = useState(() => !firstLoad);
+  useEffect(() => {
+    firstLoad = false;
+  }, []);
+
+  if (!animate) return <>{children}</>;
 
   if (reduce) {
     return (
