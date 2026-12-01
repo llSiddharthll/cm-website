@@ -18,6 +18,7 @@ import { Culture } from "@/components/agency/Culture";
 import { FAQ } from "@/components/agency/FAQ";
 import { BigCTA } from "@/components/agency/BigCTA";
 import { ContactForm } from "@/components/agency/ContactForm";
+import { Tricity } from "@/components/agency/Tricity";
 import { Footer } from "@/components/agency/Footer";
 import {
   getSite,
@@ -109,6 +110,7 @@ export default async function HomePage() {
         <SkewMarquee />
         <Process process={process} />
         <Reviews reviews={reviews} summary={reviewSummary} />
+        <Tricity />
         <Culture benefits={benefits} cultureStats={cultureStats} />
         <FAQ faqs={faqs} />
         <BigCTA site={site} statBar={statBar} />
