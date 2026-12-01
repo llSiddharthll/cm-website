@@ -8,6 +8,7 @@ import { EASE } from "@/lib/motion";
 import { Button } from "@/components/ui/Button";
 import { Magnetic } from "@/components/fx/Magnetic";
 import { AutoVideo } from "./AutoVideo";
+import { preload } from "react-dom";
 
 export function Hero({
   hero = AGENCY_HERO,
@@ -17,6 +18,8 @@ export function Hero({
   statBar?: readonly { value: string; suffix?: string; label: string }[];
 }) {
   const reduce = useReducedMotion() ?? false;
+  // The poster is the homepage's largest paint; fetch it first.
+  preload(VIDEO.heroPoster, { as: "image", fetchPriority: "high" });
 
   return (
     <section className="relative flex min-h-svh flex-col justify-between overflow-hidden bg-dark pb-8 pt-[clamp(7rem,16vh,10rem)] text-on-ink">

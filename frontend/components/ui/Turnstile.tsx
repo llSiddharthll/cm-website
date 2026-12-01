@@ -80,10 +80,22 @@ export function Turnstile({
   cb.current = onVerify;
 
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY) return;
+    if (!TURNSTILE_SITE_KEY || !boxRef.current) return;
     let cancelled = false;
 
-    loadTurnstile()
+    // The script weighs ~1.7 MB and every page ends in a contact form, so
+    // load it only once the visitor scrolls near the form.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        mount();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(boxRef.current);
+
+    const mount = () => loadTurnstile()
       .then(() => {
         if (cancelled || !boxRef.current || !window.turnstile) return;
         if (widgetId.current) return;
@@ -103,6 +115,7 @@ export function Turnstile({
 
     return () => {
       cancelled = true;
+      io.disconnect();
       if (widgetId.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetId.current);

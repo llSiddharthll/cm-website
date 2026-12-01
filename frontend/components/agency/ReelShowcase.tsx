@@ -120,7 +120,7 @@ export function ReelShowcase({
                   muted={muted}
                   loop
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   className="size-full object-cover"
                 />
                 {/* gradient + status */}

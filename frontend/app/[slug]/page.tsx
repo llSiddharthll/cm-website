@@ -22,6 +22,7 @@ import {
   type PseoPage,
 } from "@/lib/pseo";
 import { SERVICE_DEEP, PLACE_DEEP, COMBO_INTRO } from "@/lib/pseo-content";
+import { INDUSTRY_DEEP, INDUSTRY_INTRO } from "@/lib/pseo-industry";
 import {
   buildMetadata,
   serviceSchema,
@@ -124,17 +125,19 @@ export default async function PseoPageRoute({
   const svc = page.service;
   const deep = SERVICE_DEEP[svc.slug];
   const place = local ? PLACE_DEEP[page.place.slug] : undefined;
+  const industry = !local ? INDUSTRY_DEEP[page.industry.slug] : undefined;
   const fill = (t: string) => fillCity(t, local ? page.place.name : "your city");
 
   const title = pseoTitle(page);
   const lede = pseoLede(page);
-  const overview = (local && COMBO_INTRO[slug]) || pseoOverview(page);
+  const overview = (local ? COMBO_INTRO[slug] : INDUSTRY_INTRO[slug]) || pseoOverview(page);
   const approach = deep?.approach?.length ? deep.approach : PROCESS;
 
   // FAQs: specific ones first; on industry pages drop any that only make sense for a city.
   const specific = [
     ...(deep?.faqs ?? []).filter((f) => local || !/\{city\}/.test(f.q + f.a)),
     ...(place?.faqs ?? []),
+    ...(industry?.faqs ?? []),
   ].map((f) => ({ q: fill(f.q), a: fill(f.a) }));
   const seen = new Set(specific.map((f) => f.q.toLowerCase()));
   const faqs = [...specific, ...pseoFaqs(page).filter((f) => !seen.has(f.q.toLowerCase()))];
@@ -194,13 +197,9 @@ export default async function PseoPageRoute({
                     trailing={<span aria-hidden className="ml-[0.1em] inline-block aspect-square w-[0.4em] bg-orange align-baseline" />}
                   />
                 </h1>
-                <Reveal
-                  as="span"
-                  delay={0.12}
-                  className="mt-8 block max-w-xl text-[length:var(--text-lead)] leading-snug text-on-ink-2"
-                >
-                  {lede}
-                </Reveal>
+                {/* Not animated: this paragraph is the page's largest paint (LCP), and a
+                    JS fade-in held it back ~7s on mobile. */}
+                <p className="mt-8 max-w-xl text-[length:var(--text-lead)] leading-snug text-on-ink-2">{lede}</p>
                 <Reveal delay={0.18} className="mt-10 flex flex-wrap items-center gap-4">
                   <BookingButton
                     data-cta="hero-booking"
@@ -228,7 +227,7 @@ export default async function PseoPageRoute({
                   </span>
                 </Reveal>
               </div>
-              <Reveal delay={0.1} className="col-span-12 lg:col-span-5">
+              <div className="col-span-12 lg:col-span-5">
                 <div className="overflow-hidden rounded-2xl border border-line-invert-2 bg-dark-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -239,7 +238,7 @@ export default async function PseoPageRoute({
                     fetchPriority="high"
                   />
                 </div>
-              </Reveal>
+              </div>
             </div>
           </div>
         </section>
@@ -326,6 +325,38 @@ export default async function PseoPageRoute({
                   </p>
                 </div>
               </Reveal>
+            </div>
+          </section>
+        )}
+
+        {/* ── The industry (industry pages) ── */}
+        {!local && industry && (
+          <section className="border-t border-line-invert bg-dark section">
+            <div className="shell grid12 gap-y-10">
+              <Reveal className="col-span-12 md:col-span-5">
+                <Eyebrow index={n(++sec)} invert>
+                  {page.industry.name}
+                </Eyebrow>
+                <h2 className="display mt-6 text-[length:var(--text-h3)] leading-tight text-on-ink">
+                  How {page.industry.noun} win customers online
+                </h2>
+                {industry.market.map((p, i) => (
+                  <p key={i} className="mt-5 max-w-md leading-relaxed text-on-ink-2">
+                    {p}
+                  </p>
+                ))}
+              </Reveal>
+              <ol className="col-span-12 divide-y divide-line-invert border-y border-line-invert md:col-span-6 md:col-start-7">
+                {industry.plays.map((pl, i) => (
+                  <li key={pl.title} className="flex gap-5 py-5">
+                    <span className="mono mt-1 shrink-0 text-orange">{n(i + 1)}</span>
+                    <div>
+                      <h3 className="font-medium text-on-ink">{pl.title}</h3>
+                      <p className="mt-1.5 text-on-ink-2">{pl.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
         )}

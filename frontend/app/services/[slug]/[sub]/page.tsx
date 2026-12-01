@@ -145,9 +145,8 @@ export default async function ServicePageView({
               </h1>
 
               {page.intro && (
-                <Reveal as="span" delay={0.14} className="mt-7 block max-w-xl text-[length:var(--text-lead)] leading-snug text-on-ink-2">
-                  {page.intro}
-                </Reveal>
+                // Static, not faded in: the largest paint (LCP) on mobile.
+                <p className="mt-7 max-w-xl text-[length:var(--text-lead)] leading-snug text-on-ink-2">{page.intro}</p>
               )}
 
               <Reveal delay={0.22} className="mt-9 flex flex-wrap items-center gap-4">

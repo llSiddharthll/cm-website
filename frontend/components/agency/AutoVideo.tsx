@@ -24,15 +24,25 @@ export function AutoVideo({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => {});
-        else el.pause();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    // Wait for the page's own load (poster, fonts, text) before streaming
+    // video, so a multi-MB file never competes with what's above the fold.
+    let io: IntersectionObserver | null = null;
+    const start = () => {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) el.play().catch(() => {});
+          else el.pause();
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(el);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      io?.disconnect();
+    };
   }, []);
 
   return (
@@ -42,7 +52,7 @@ export function AutoVideo({
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       poster={poster}
       aria-hidden
     >

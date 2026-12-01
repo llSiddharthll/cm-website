@@ -116,13 +116,10 @@ export default async function PostPage({
             </h1>
 
             {post.excerpt && (
-              <Reveal
-                as="span"
-                delay={0.12}
-                className="mt-7 block max-w-2xl text-[clamp(1.05rem,1rem+0.45vw,1.3rem)] leading-relaxed text-on-ink-2"
-              >
+              // Static, not faded in: the largest paint (LCP) on mobile.
+              <p className="mt-7 max-w-2xl text-[clamp(1.05rem,1rem+0.45vw,1.3rem)] leading-relaxed text-on-ink-2">
                 {post.excerpt}
-              </Reveal>
+              </p>
             )}
 
             <Reveal

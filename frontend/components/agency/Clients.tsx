@@ -1,9 +1,19 @@
 import Link from "next/link";
+import { getImageProps } from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Aurora } from "@/components/fx/Aurora";
 import type { Client } from "@/lib/cms";
+
+/** Logos are uploaded as large PNGs (up to 1.4 MB); serve a small WebP instead. */
+function logoProps(src: string, alt: string) {
+  if (!src.startsWith("/") && !src.startsWith("https://res.cloudinary.com/")) return { src, alt };
+  const { props } = getImageProps({ src, alt, width: 240, height: 96, sizes: "160px", quality: 80 });
+  // width/height from getImageProps would distort logos of other shapes; CSS sizes them.
+  const { width: _w, height: _h, style: _s, ...rest } = props;
+  return { ...rest, loading: "lazy" as const, decoding: "async" as const };
+}
 
 export function Clients({ clients }: { clients: Client[] }) {
   if (!clients.length) return null;
@@ -40,10 +50,9 @@ export function Clients({ clients }: { clients: Client[] }) {
             <Reveal as="div" key={c.name} delay={(i % 8) * 0.04}>
               <div className="group flex h-full min-h-[8.5rem] flex-col items-center justify-center gap-2 bg-dark-2 p-5 text-center transition-colors duration-300 hover:bg-dark">
                 {c.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
                   <img
-                    src={c.logo}
-                    alt={c.name}
+                    {...logoProps(c.logo, c.name)}
                     className="cm-logo max-h-12 w-auto object-contain opacity-90 transition-opacity duration-300 group-hover:opacity-100"
                   />
                 ) : (
